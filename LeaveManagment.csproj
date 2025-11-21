@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <!-- Exclude class library project folders from compilation -->
+    <Compile Remove="LeaveManagement.Domain\**" />
+    <Compile Remove="LeaveManagement.Application\**" />
+    <Compile Remove="LeaveManagement.Infrastructure\**" />
+    <EmbeddedResource Remove="LeaveManagement.Domain\**" />
+    <EmbeddedResource Remove="LeaveManagement.Application\**" />
+    <EmbeddedResource Remove="LeaveManagement.Infrastructure\**" />
+    <None Remove="LeaveManagement.Domain\**" />
+    <None Remove="LeaveManagement.Application\**" />
+    <None Remove="LeaveManagement.Infrastructure\**" />
+    <!-- Exclude obj and bin folders -->
+    <Compile Remove="**\obj\**" />
+    <Compile Remove="**\bin\**" />
+    <Content Remove="LeaveManagement.Application\**" />
+    <Content Remove="LeaveManagement.Domain\**" />
+    <Content Remove="LeaveManagement.Infrastructure\**" />
+    <EmbeddedResource Remove="**\obj\**" />
+    <EmbeddedResource Remove="**\bin\**" />
+    <None Remove="**\obj\**" />
+    <None Remove="**\bin\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.8.22" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.8.22" />
+    <PackageReference Include="MediatR" Version="13.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.8.1" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="LeaveManagement.Application\LeaveManagement.Application.csproj" />
+    <ProjectReference Include="LeaveManagement.Infrastructure\LeaveManagement.Infrastructure.csproj" />
+  </ItemGroup>
+
+
+</Project>
