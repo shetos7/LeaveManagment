@@ -12,7 +12,6 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
@@ -24,7 +23,6 @@ builder.Services.AddSwaggerGen(c =>
         Description = "A comprehensive Leave Management system API with JWT authentication"
     });
 
-    // Add JWT Authentication to Swagger
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
         Description = @"JWT Authorization header using the Bearer scheme. 
@@ -52,7 +50,6 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"] ?? "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLongForSecurity!";
 var issuer = jwtSettings["Issuer"] ?? "LeaveManagement";
@@ -87,13 +84,9 @@ builder.Services.AddAuthorization(options =>
             context.User.HasClaim("IsHR", "True")));
 });
 
-// Add Application layer
 builder.Services.AddApplication();
-
-// Add Infrastructure layer
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// Add Hangfire
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddHangfire(config =>
     config.UseSqlServerStorage(connectionString));
@@ -101,7 +94,6 @@ builder.Services.AddHangfireServer();
 
 var app = builder.Build();
 
-// Ensure database is created and migrations are applied
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -110,7 +102,6 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<LeaveManagementDbContext>();
         context.Database.Migrate();
 
-        // Seed data
         var seeder = services.GetRequiredService<LeaveManagement.Infrastructure.Data.DatabaseSeeder>();
         await seeder.SeedLeaveTypesAsync();
         await seeder.SeedManagersAsync();
@@ -122,7 +113,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -161,11 +151,11 @@ app.UseHangfireDashboard("/hangfire");
 RecurringJob.AddOrUpdate<LeaveReminderJob>(
     "upcoming-leave-reminders",
     job => job.SendUpcomingLeaveRemindersAsync(CancellationToken.None),
-    Cron.Daily(9)); // Run daily at 9 AM
+    Cron.Daily(9));
 
 RecurringJob.AddOrUpdate<LeaveReminderJob>(
     "pending-approval-reminders",
     job => job.SendPendingApprovalRemindersAsync(CancellationToken.None),
-    Cron.Daily(10)); // Run daily at 10 AM
+    Cron.Daily(10));
 
 app.Run();

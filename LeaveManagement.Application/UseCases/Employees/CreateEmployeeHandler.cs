@@ -42,7 +42,6 @@ public class CreateEmployeeHandler : IRequestHandler<CreateEmployeeCommand, Empl
         await _employeeRepository.AddAsync(employee, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Reload to get manager information
         var createdEmployee = await _employeeRepository.GetByIdAsync(employee.Id, cancellationToken);
         if (createdEmployee == null)
             throw new InvalidOperationException("Failed to create employee.");

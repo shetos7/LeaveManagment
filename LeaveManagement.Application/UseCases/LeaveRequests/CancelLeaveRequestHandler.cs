@@ -32,7 +32,6 @@ public class CancelLeaveRequestHandler : IRequestHandler<CancelLeaveRequestComma
         if (leaveRequest.EmployeeId != request.EmployeeId)
             throw new UnauthorizedAccessException("You can only cancel your own leave requests");
 
-        // Restore balance if leave was approved
         if (leaveRequest.Status == LeaveManagement.Domain.ValueObjects.LeaveStatus.Approved)
         {
             var year = leaveRequest.StartDate.Year;

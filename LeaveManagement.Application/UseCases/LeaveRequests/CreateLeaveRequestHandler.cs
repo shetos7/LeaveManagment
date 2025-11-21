@@ -45,7 +45,6 @@ public class CreateLeaveRequestHandler : IRequestHandler<CreateLeaveRequestComma
         if (leaveType == null || !leaveType.IsActive)
             throw new InvalidOperationException("Leave type not found or inactive");
 
-        // Validate date range
         if (request.LeaveRequest.StartDate.Date < DateTime.UtcNow.Date)
             throw new InvalidOperationException("Leave start date cannot be in the past");
 
@@ -56,7 +55,6 @@ public class CreateLeaveRequestHandler : IRequestHandler<CreateLeaveRequestComma
         if (days <= 0)
             throw new InvalidOperationException("Invalid date range");
 
-        // Validate leave request
         if (!await _validationService.HasSufficientBalanceAsync(request.EmployeeId, request.LeaveRequest.LeaveTypeId, days, cancellationToken))
             throw new InvalidOperationException("Insufficient leave balance");
 
@@ -76,7 +74,6 @@ public class CreateLeaveRequestHandler : IRequestHandler<CreateLeaveRequestComma
         if (await _validationService.ExceedsMaxDaysPerYearAsync(request.EmployeeId, request.LeaveRequest.LeaveTypeId, days, year, cancellationToken))
             throw new InvalidOperationException("Leave request exceeds maximum days per year");
 
-        // Create leave request
         var leaveRequest = new LeaveRequest(
             request.EmployeeId,
             request.LeaveRequest.LeaveTypeId,
@@ -85,12 +82,10 @@ public class CreateLeaveRequestHandler : IRequestHandler<CreateLeaveRequestComma
             request.LeaveRequest.Reason
         );
 
-        // Auto-approve if approval not required
         if (!leaveType.RequiresApproval)
         {
-            leaveRequest.Approve(request.EmployeeId); // Self-approval for auto-approve types
+            leaveRequest.Approve(request.EmployeeId);
             
-            // Deduct balance
             var balance = await _leaveBalanceRepository.GetByEmployeeAndLeaveTypeAsync(
                 request.EmployeeId, request.LeaveRequest.LeaveTypeId, year, cancellationToken);
             if (balance != null)
@@ -103,7 +98,6 @@ public class CreateLeaveRequestHandler : IRequestHandler<CreateLeaveRequestComma
         await _leaveRequestRepository.AddAsync(leaveRequest, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Send notification
         if (leaveType.RequiresApproval && employee.ManagerId.HasValue)
         {
             var manager = await _employeeRepository.GetByIdAsync(employee.ManagerId.Value, cancellationToken);

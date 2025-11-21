@@ -51,14 +51,7 @@ public class LeaveReminderJob
     {
         _logger.LogInformation("Starting pending approval reminders job");
 
-        // Get all pending leave requests older than 2 days
-        // Note: This is a simplified version. In a real implementation, you'd want to query by manager
-        // and filter by creation date more efficiently. For now, we'll need to get all employees first
-        // and then check their pending leaves. This would be better with a dedicated repository method.
         var twoDaysAgo = DateTime.UtcNow.AddDays(-2);
-        
-        // This is a placeholder - in production, you'd want a method to get all pending leaves
-        // For now, we'll skip this functionality or implement it differently
         var pendingLeaves = new List<Domain.Entities.LeaveRequest>();
 
         foreach (var leave in pendingLeaves)

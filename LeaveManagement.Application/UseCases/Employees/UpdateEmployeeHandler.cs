@@ -23,7 +23,6 @@ public class UpdateEmployeeHandler : IRequestHandler<UpdateEmployeeCommand, Empl
         if (employee == null)
             throw new InvalidOperationException("Employee not found.");
 
-        // Check if email is being changed and if it's already taken
         if (!string.IsNullOrWhiteSpace(request.Employee.Email) && request.Employee.Email != employee.Email)
         {
             var existingEmployee = await _employeeRepository.GetByEmailAsync(request.Employee.Email, cancellationToken);
@@ -31,7 +30,6 @@ public class UpdateEmployeeHandler : IRequestHandler<UpdateEmployeeCommand, Empl
                 throw new InvalidOperationException("Email is already taken by another employee.");
         }
 
-        // Update employee information
         employee.UpdateInfo(
             request.Employee.FirstName,
             request.Employee.LastName,
@@ -40,7 +38,6 @@ public class UpdateEmployeeHandler : IRequestHandler<UpdateEmployeeCommand, Empl
             request.Employee.IsManager,
             request.Employee.IsHR);
 
-        // Handle IsActive status
         if (request.Employee.IsActive.HasValue)
         {
             if (request.Employee.IsActive.Value)
@@ -52,7 +49,6 @@ public class UpdateEmployeeHandler : IRequestHandler<UpdateEmployeeCommand, Empl
         await _employeeRepository.UpdateAsync(employee, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Reload to get updated information including manager
         var updatedEmployee = await _employeeRepository.GetByIdAsync(employee.Id, cancellationToken);
         if (updatedEmployee == null)
             throw new InvalidOperationException("Failed to update employee.");

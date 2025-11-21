@@ -27,7 +27,6 @@ public class LeaveValidationService : ILeaveValidationService
         
         if (balance == null)
         {
-            // Initialize balance if it doesn't exist
             await _leaveBalanceRepository.InitializeBalanceForNewYearAsync(employeeId, leaveTypeId, year, cancellationToken);
             balance = await _leaveBalanceRepository.GetByEmployeeAndLeaveTypeAsync(employeeId, leaveTypeId, year, cancellationToken);
         }
@@ -51,22 +50,17 @@ public class LeaveValidationService : ILeaveValidationService
     {
         var leaveType = await _leaveTypeRepository.GetByIdAsync(leaveTypeId, cancellationToken);
         
-        // If leave type doesn't exist, fail validation
         if (leaveType == null)
             return false;
 
-        // If no advance notice is required, always pass
         if (!leaveType.MinDaysAdvanceNotice.HasValue)
             return true;
 
-        // Start date cannot be in the past
         if (startDate.Date < DateTime.UtcNow.Date)
             return false;
 
-        // Calculate days between today and start date
         var daysUntilStart = (startDate.Date - DateTime.UtcNow.Date).Days;
         
-        // Check if we have enough advance notice
         return daysUntilStart >= leaveType.MinDaysAdvanceNotice.Value;
     }
 

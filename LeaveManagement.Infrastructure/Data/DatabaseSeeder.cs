@@ -32,7 +32,6 @@ public class DatabaseSeeder
     {
         try
         {
-            // Check if managers already exist
             var existingManagers = await _context.Employees
                 .Where(e => e.IsManager)
                 .AnyAsync();
@@ -98,7 +97,6 @@ public class DatabaseSeeder
                 _logger.LogInformation("Successfully seeded {Count} managers.", managers.Count);
             }
 
-            // Check if HR employees already exist
             var existingHR = await _context.Employees
                 .Where(e => e.IsHR)
                 .AnyAsync();
@@ -146,7 +144,6 @@ public class DatabaseSeeder
                 _logger.LogInformation("Successfully seeded {Count} HR employees.", hrEmployees.Count);
             }
 
-            // Seed normal employees
             var existingEmployees = await _context.Employees
                 .Where(e => !e.IsManager && !e.IsHR)
                 .AnyAsync();
@@ -157,7 +154,6 @@ public class DatabaseSeeder
             }
             else
             {
-                // Get first manager to assign as manager for some employees
                 var firstManager = await _context.Employees
                     .Where(e => e.IsManager)
                     .FirstOrDefaultAsync();
@@ -262,7 +258,6 @@ public class DatabaseSeeder
                 _logger.LogInformation("Successfully seeded {Count} normal employees.", normalEmployees.Count);
             }
 
-            // Initialize leave balances for all employees
             await InitializeLeaveBalancesForAllEmployeesAsync();
         }
         catch (Exception ex)
@@ -291,13 +286,11 @@ public class DatabaseSeeder
             {
                 foreach (var leaveType in allLeaveTypes)
                 {
-                    // Check if balance already exists
                     var existingBalance = await _leaveBalanceRepository.GetByEmployeeAndLeaveTypeAsync(
                         employee.Id, leaveType.Id, currentYear);
 
                     if (existingBalance == null)
                     {
-                        // Create leave balance with max days per year
                         var balance = new LeaveBalance(
                             employee.Id,
                             leaveType.Id,
@@ -333,7 +326,6 @@ public class DatabaseSeeder
     {
         try
         {
-            // Check if leave types already exist
             var existingLeaveTypes = await _context.LeaveTypes.AnyAsync();
 
             if (existingLeaveTypes)

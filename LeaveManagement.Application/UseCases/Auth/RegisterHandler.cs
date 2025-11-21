@@ -31,7 +31,6 @@ public class RegisterHandler : IRequestHandler<RegisterCommand, AuthResponseDto>
         if (existingEmployee != null)
             throw new InvalidOperationException("Email already exists");
 
-        // Prevent users from registering as managers or HR - these roles must be assigned by administrators
         if (request.Register.IsManager)
             throw new InvalidOperationException("Cannot register as a manager. Manager role must be assigned by an administrator.");
         
@@ -40,15 +39,14 @@ public class RegisterHandler : IRequestHandler<RegisterCommand, AuthResponseDto>
 
         var hashedPassword = _passwordHasher.HashPassword(request.Register.Password);
 
-        // Always set IsManager and IsHR to false during registration
         var employee = new Employee(
             request.Register.FirstName,
             request.Register.LastName,
             request.Register.Email,
             hashedPassword,
             request.Register.ManagerId,
-            isManager: false,  // Force to false - cannot self-register as manager
-            isHR: false);      // Force to false - cannot self-register as HR
+            isManager: false,
+            isHR: false);
 
         await _employeeRepository.AddAsync(employee, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

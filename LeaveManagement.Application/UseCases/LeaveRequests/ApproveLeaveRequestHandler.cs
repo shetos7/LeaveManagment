@@ -37,7 +37,6 @@ public class ApproveLeaveRequestHandler : IRequestHandler<ApproveLeaveRequestCom
         if (approver == null)
             throw new InvalidOperationException("Approver not found");
 
-        // Verify approver is either a manager or HR
         if (!approver.IsManager && !approver.IsHR)
             throw new InvalidOperationException("Only managers or HR can approve leave requests");
 
@@ -45,7 +44,6 @@ public class ApproveLeaveRequestHandler : IRequestHandler<ApproveLeaveRequestCom
         if (employee == null)
             throw new InvalidOperationException("Employee not found");
 
-        // If not HR, verify manager is the employee's manager
         if (!approver.IsHR && employee.ManagerId != request.ManagerId)
             throw new UnauthorizedAccessException("You are not authorized to approve this leave request");
 
@@ -53,7 +51,6 @@ public class ApproveLeaveRequestHandler : IRequestHandler<ApproveLeaveRequestCom
         {
             leaveRequest.Approve(request.ManagerId);
 
-            // Deduct balance
             var year = leaveRequest.StartDate.Year;
             var balance = await _leaveBalanceRepository.GetByEmployeeAndLeaveTypeAsync(
                 leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, year, cancellationToken);
@@ -71,7 +68,6 @@ public class ApproveLeaveRequestHandler : IRequestHandler<ApproveLeaveRequestCom
         await _leaveRequestRepository.UpdateAsync(leaveRequest, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Send notification
         if (employee != null)
         {
             await _notificationService.SendLeaveApprovalNotificationAsync(

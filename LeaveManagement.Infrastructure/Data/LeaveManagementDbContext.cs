@@ -18,7 +18,6 @@ public class LeaveManagementDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Employee configuration
         modelBuilder.Entity<Employee>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -34,7 +33,6 @@ public class LeaveManagementDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // LeaveType configuration
         modelBuilder.Entity<LeaveType>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -42,7 +40,6 @@ public class LeaveManagementDbContext : DbContext
             entity.Property(e => e.Description).HasMaxLength(500);
         });
 
-        // LeaveRequest configuration
         modelBuilder.Entity<LeaveRequest>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -68,7 +65,6 @@ public class LeaveManagementDbContext : DbContext
             entity.HasIndex(e => new { e.EmployeeId, e.StartDate, e.EndDate });
         });
 
-        // LeaveBalance configuration
         modelBuilder.Entity<LeaveBalance>(entity =>
         {
             entity.HasKey(e => e.Id);

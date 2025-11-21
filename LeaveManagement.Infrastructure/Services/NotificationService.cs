@@ -6,8 +6,7 @@ namespace LeaveManagement.Infrastructure.Services;
 public class NotificationService : INotificationService
 {
     private readonly ILogger<NotificationService> _logger;
-    // TODO::   
-    // In a real implementation, this would send an email/SMS/notification
+
     public NotificationService(ILogger<NotificationService> logger)
     {
         _logger = logger;
